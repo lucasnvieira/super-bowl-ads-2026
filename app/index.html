@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anúncios do Super Bowl LX · Lucas Vieira</title>
+  <meta name="description" content="Os anúncios do Super Bowl LX aumentaram as buscas por cinco marcas estreantes? Estudo causal com dados do Google Trends, diferenças em diferenças, controle sintético e placebos no tempo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="en" href="en/">
+  <script>
+    // Apply the saved theme before the page paints.
+    let t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-linha">
+      <a class="marca" href="https://lucasvieira.tech">
+        <!-- Mesma marca da seção Projetos do site: grafo de 4 nós com o nó de destaque azul. -->
+        <svg class="monograma" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1F3A6B"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8.5L17.5 23" stroke="#9AA1AC" stroke-width="1.8"/><path d="M9 8.5V22.5H17.5L24 10" stroke="#F6F4EF" stroke-width="2.4"/></g><circle cx="9" cy="8.5" r="2.6" fill="#F6F4EF"/><circle cx="9" cy="22.5" r="2.6" fill="#F6F4EF"/><circle cx="24" cy="10" r="2.6" fill="#F6F4EF"/><circle cx="17.5" cy="23" r="4" fill="#8FB2EC"/></svg>
+        <span>lucasvieira.tech</span>
+      </a>
+      <nav>
+        <a href="https://github.com/lucasnvieira/super-bowl-ads-2026">GitHub</a>
+        <a href="https://github.com/lucasnvieira/super-bowl-ads-2026/blob/main/analysis/numbers.md">Números</a>
+        <a class="tema idioma" href="en/" hreflang="en" lang="en" aria-label="Read in English">EN</a>
+        <button class="tema" type="button" aria-label="Alternar tema claro e escuro">
+          <svg class="icone-lua" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+          <svg class="icone-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container capa">
+      <p class="mono rotulo">Inferência causal · Google Trends</p>
+      <h1>Anúncios do Super Bowl LX</h1>
+      <p class="linha-fina">Um anúncio de 30 segundos no Super Bowl aumenta de fato as buscas pela marca? Quanto, e por quanto tempo?</p>
+      <p class="mono meta">Dezembro de 2026 · Python · pandas · SciPy · statsmodels · pytest · GitHub Actions</p>
+
+      <div class="tiles">
+        <div class="tile"><p class="tile-rotulo">Marcas estreantes analisadas, cada uma com 3 ou 4 concorrentes sem anúncio</p><p class="tile-valor">5</p></div>
+        <div class="tile"><p class="tile-rotulo">Aumento mediano das buscas no dia seguinte ao jogo</p><p class="tile-valor">+130<small>%</small></p></div>
+        <div class="tile"><p class="tile-rotulo">Dias em que o efeito fica claro na maioria das marcas</p><p class="tile-valor">1</p></div>
+        <div class="tile"><p class="tile-rotulo">p do teste conjunto, o menor possível com 71 datas de placebo</p><p class="tile-valor">0,014</p></div>
+      </div>
+      <p class="nota-tiles">Buscas nos EUA, de 1º de dezembro de 2025 a 31 de março de 2026. Data source: Google Trends.</p>
+    </section>
+
+    <section class="container passo" id="desenho">
+      <p class="mono numero">01</p>
+      <div class="passo-corpo">
+        <h2>A pergunta e o desenho do estudo</h2>
+        <p>Comparar as buscas antes e depois do jogo não basta: fevereiro tem sazonalidade própria, segunda-feira é diferente de domingo e uma categoria inteira pode subir por outro motivo. A pergunta causal é outra: quanto a marca teria sido buscada <em>se não tivesse anunciado</em>? Esse valor não é observado. É preciso estimá-lo com marcas parecidas que não anunciaram.</p>
+        <p>Escolhi cinco marcas que estrearam no Super Bowl LX (8 de fevereiro de 2026), com nome inequívoco na busca, e para cada uma de 3 a 4 concorrentes da mesma categoria que não anunciaram no jogo:</p>
+        <div class="tabela-dados"><div>
+          <table>
+            <thead><tr><th>Anunciante</th><th>Categoria</th><th>Controles (sem anúncio)</th></tr></thead>
+            <tbody>
+              <tr><td>Rippling</td><td>software de RH</td><td>Gusto, Deel, Paychex, Justworks</td></tr>
+              <tr><td>Base44</td><td>criação de apps com IA</td><td>Lovable, Replit, Perplexity</td></tr>
+              <tr><td>Genspark</td><td>agente de IA</td><td>Lovable, Replit, Perplexity</td></tr>
+              <tr><td>Tecovas</td><td>botas de caubói</td><td>Ariat, Boot Barn, Lucchese, Justin Boots</td></tr>
+              <tr><td>Liquid I.V.</td><td>hidratação</td><td>LMNT, Pedialyte, Nuun, Electrolit</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+        <p>Ficaram de fora anunciantes cujo nome se confunde com outras buscas (Ramp, Ring, Dove, e.l.f.) e categorias em que quase todos os concorrentes também anunciaram, como bebidas e delivery. É uma versão ampliada de um estudo que fiz no curso de Estatística Aplicada da Udacity, com uma única marca no Super Bowl de 2025.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="dados">
+      <p class="mono numero">02</p>
+      <div class="passo-corpo">
+        <h2>Os dados e três cuidados com o Google Trends</h2>
+        <p>Cada grupo é uma exportação do Google Trends (EUA, diário, 121 dias), feita à mão pelo navegador. Os termos de uso não permitem coleta automática, e os arquivos não ficam no repositório. O README explica como refazer a exportação.</p>
+        <ul>
+          <li><strong>O índice é relativo.</strong> O Trends divide as buscas do termo pelo total de buscas do dia e reescala cada exportação para que o maior valor seja 100. Um ponto em uma exportação não equivale a um ponto em outra. Por isso meço o efeito em % da linha de base da própria marca, dentro da sua exportação, e não preciso de uma marca de referência comum.</li>
+          <li><strong>O dia é em UTC.</strong> Para períodos de 30 dias ou mais, o Trends usa o horário UTC. O jogo começou às 18h30 de Nova York, 23h30 em UTC, então quase todo o jogo, e todos os intervalos comerciais, cai no dia 9 de fevereiro. Fixei o dia 0 em 9/fev antes de estimar qualquer efeito, porque no estudo de 2025 o pico também apareceu no dia seguinte ao jogo, e o horário UTC explica isso. Como checagem, o efeito estimado em 8/fev fica entre −14% e +39%, dentro da variação normal de cada marca.</li>
+          <li><strong>Os valores são inteiros, amostrados e com ruído.</strong> O Google adiciona ruído de propósito e mostra 0 para volumes baixos. A primeira exportação de hidratação usou o termo "Liquid I.V.", com pontos, e veio zerada em 63 de 121 dias. Refiz com "liquid iv", que é como as pessoas buscam. A Genspark tem linha de base de 1,5 ponto. Nesse nível, um arredondamento muda muito o percentual, e por isso também informo o efeito em pontos.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="container passo" id="metodos">
+      <p class="mono numero">03</p>
+      <div class="passo-corpo">
+        <h2>Métodos: dois estimadores clássicos e placebos no tempo</h2>
+        <p>Não criei um método novo. Usei dois estimadores padrão de dados em painel, seguindo os capítulos 8 e 9 de <em>Causal Inference in Python</em> (Matheus Facure), e testei a implementação com dados simulados em que o efeito verdadeiro é conhecido.</p>
+        <p>Antes de tudo, cada série é dividida pela própria média do período anterior (35 dias, de 4/jan a 7/fev). Assim toda marca começa em 100%, e Perplexity (54 pontos) e Base44 (5 pontos) ficam comparáveis.</p>
+        <h3>Diferenças em diferenças</h3>
+        <p>O efeito é a variação do anunciante menos a variação média dos controles no mesmo dia. Repetir a conta dia a dia em torno do jogo dá a visão de event study, com os dias anteriores servindo de checagem.</p>
+        <div class="formula">efeito(dia) = [anunciante(dia) − 1] − [média dos controles(dia) − 1]</div>
+        <h3>Controle sintético</h3>
+        <p>Em vez de uma média simples, procura a combinação de controles, com pesos positivos que somam 1, que melhor reproduz o anunciante antes do jogo. O efeito é a distância entre o anunciante e essa combinação depois do jogo. No grupo de botas, por exemplo, a combinação ficou com 65% de Boot Barn e 30% de Ariat.</p>
+<pre class="formula"><code>res = minimize(lambda w: np.sum((y_pre - Y_pre @ w) ** 2), w0,
+               bounds=[(0, 1)] * k,
+               constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}])</code></pre>
+        <h3>Como saber se o efeito não é ruído</h3>
+        <p>Com um único anunciante por grupo, o erro-padrão por cluster e o bootstrap por unidade não funcionam, como o próprio Facure alerta. Usei placebos no tempo: o mesmo estimador roda em cada uma das 71 datas sem jogo (de janeiro a março, sem as duas semanas após o jogo), como se o anúncio tivesse sido ali. O p é a fração de datas falsas com efeito igual ou maior que o real.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="resultados">
+      <p class="mono numero">04</p>
+      <div class="passo-corpo">
+        <h2>Resultado: todas as cinco marcas saltam no dia seguinte ao jogo</h2>
+        <p>Nas cinco marcas, o efeito no dia 0 foi maior que o de todas as 71 datas de placebo, e os dois métodos chegaram a números parecidos. Liquid I.V., a marca de maior volume, foi de 48,3 para cerca de 100 pontos. A Genspark partiu de quase nada (1,5 ponto) e chegou a 34.</p>
+        <div class="tabela-dados"><div>
+          <table>
+            <thead><tr><th>Marca</th><th>Base (pts)</th><th>DiD, dia 0</th><th>SC, dia 0</th><th>Dia 0 em pts</th><th>DiD, 7 dias</th><th>SC, 7 dias</th><th>p</th></tr></thead>
+            <tbody id="tabela-resultados"></tbody>
+          </table>
+        </div></div>
+        <div class="grafico">
+          <div class="multiplos" id="series"></div>
+          <div class="legenda-grafico"><span><i class="chave campinas"></i>Buscas pela marca</span><span><i class="chave global"></i>Controle sintético</span></div>
+        </div>
+        <p class="legenda">DiD: diferenças em diferenças. SC: controle sintético. p: placebos no tempo, DiD no dia 0. Gráficos: % da linha de base de cada marca, de 12 de janeiro a 8 de março de 2026. Linha tracejada: 9 de fevereiro, o dia do jogo em UTC. Cada gráfico tem a sua escala. Data source: Google Trends.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="duracao">
+      <p class="mono numero">05</p>
+      <div class="passo-corpo">
+        <h2>Quanto dura: na maioria, um dia</h2>
+        <p>Na média dos 7 dias a partir do jogo, o efeito cai para algo entre +17% e +36%, com exceção da Genspark. Dia a dia, a faixa cinza mostra onde ficam 90% dos efeitos das datas sem jogo. Nos 14 dias depois do dia 0, Base44 e Liquid I.V. não passam do topo da faixa nenhuma vez. Tecovas passa 1 vez, Genspark 2 e Rippling 3. Só por acaso, seria de esperar 0,7 dia acima do topo em 14.</p>
+        <p>A Rippling é o único caso com sinal de efeito mais longo: ficou acima de +15% em 6 dos 8 dias entre o 4º e o 11º depois do jogo. Faz sentido para um software de empresas, em que a busca vem de quem pesquisa fornecedores em dias úteis, mas são poucos dias para afirmar isso.</p>
+        <div class="grafico">
+          <div class="multiplos" id="dinamica"></div>
+          <div class="legenda-grafico"><span><i class="chave campinas"></i>Dia 0 (9 de fevereiro)</span><span><i class="chave global"></i>Outros dias</span><span><i class="chave banda-chave"></i>Faixa dos placebos</span></div>
+        </div>
+        <p class="legenda">Efeito por diferenças em diferenças, de 14 dias antes a 14 dias depois do dia 0. Os dias anteriores servem de checagem: se o anunciante já estivesse se afastando dos controles, apareceria ali. Data source: Google Trends.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="limitacoes">
+      <p class="mono numero">06</p>
+      <div class="passo-corpo">
+        <h2>O que este estudo não prova</h2>
+        <p>O resultado é uma estimativa causal <em>sob hipóteses</em>. Algumas podem ser checadas em parte, outras não.</p>
+        <ul>
+          <li><strong>Tendências paralelas não se testam.</strong> Os dois métodos assumem que, sem o anúncio, o anunciante teria seguido os controles. Nos 14 dias antes do jogo, 8 dos 70 pontos (5 marcas, 14 dias cada) ficam fora da faixa de 90% dos placebos, perto dos 7 que o acaso faria esperar, e nenhuma marca sobe de forma contínua. Isso é compatível com a hipótese, mas não a prova. Como as séries estão em % da linha de base, a hipótese é de tendências paralelas em termos proporcionais. Facure mostra que essa hipótese muda com a escala.</li>
+          <li><strong>O p tem um piso.</strong> Com 71 datas de placebo, o menor p possível é 1/72 = 0,014, e as cinco marcas ficaram nesse piso. Testando cinco marcas, a correção de Holm leva cada p individual a 0,069. Ou seja, marca a marca não passa do limite de 5% depois da correção. A evidência forte vem do teste conjunto, que pergunta se o conjunto das marcas mudou no dia 0. Ele usa a média dos efeitos padronizados das cinco marcas (z = 18,3) é maior que a de todas as datas de placebo (a maior foi 1,1), com p = 0,014.</li>
+          <li><strong>Placebo entre marcas não serve aqui.</strong> Trocar o anunciante por cada controle daria no máximo 5 comparações, e o menor p possível seria 0,2. Uso esse exercício só como checagem de transbordamento, não como teste.</li>
+          <li><strong>Transbordamento para os controles.</strong> Um anúncio pode levar pessoas a buscar a concorrente. No dia 0, cada controle variou entre −19% e +16% em relação aos outros controles do grupo, dentro da variação diária normal dessas marcas. Se houve transbordamento positivo, o efeito estimado está subestimado.</li>
+          <li><strong>Antecipação.</strong> Várias marcas soltaram o anúncio antes do jogo. A Rippling divulgou o seu em 26 de janeiro, dentro do período de base. Se isso subiu as buscas antes, o efeito do jogo está subestimado.</li>
+          <li><strong>Outros eventos no mesmo dia.</strong> Os controles da mesma categoria absorvem choques comuns, como uma notícia sobre IA, mas não um evento que atinja só o anunciante no mesmo dia.</li>
+          <li><strong>Escolha das marcas.</strong> As cinco foram escolhidas por terem nome inequívoco e concorrentes sem anúncio, não por sorteio. Todas eram estreantes, então não dá para comparar estreantes com veteranos, nem generalizar para todos os anunciantes do jogo.</li>
+          <li><strong>Busca não é venda.</strong> O estudo mede atenção (buscas no Google), não visitas, cadastros ou receita. A Genspark multiplicou suas buscas, mas partiu de um volume muito baixo.</li>
+          <li><strong>Decisões de análise.</strong> O dia 0 e a janela de 35 dias vêm do estudo de 2025 e foram definidos antes de estimar. O teste conjunto não: montei a versão com efeitos padronizados depois de ver que uma média simples de percentuais ficaria dominada pela Genspark. Com 21 ou 56 dias de base, ou tirando um controle de cada vez, o efeito no dia 0 muda pouco: Rippling fica entre +39% e +46%, Tecovas entre +110% e +133%. Todos os cenários estão em <a href="https://github.com/lucasnvieira/super-bowl-ads-2026/blob/main/analysis/numbers.md">numbers.md</a>.</li>
+        </ul>
+        <h3>Referências</h3>
+        <ul class="referencias">
+          <li>Facure, M. <em>Causal Inference in Python</em>. O'Reilly, 2023. Capítulos 8 (Difference-in-Differences) e 9 (Synthetic Control).</li>
+          <li>Google Trends, dados de interesse ao longo do tempo. Data source: Google Trends (<a href="https://www.google.com/trends">google.com/trends</a>). Sobre UTC, amostragem e ruído: <a href="https://support.google.com/trends/answer/4365533">FAQ sobre os dados do Google Trends</a>.</li>
+          <li>Lista de anunciantes do Super Bowl LX: <a href="https://www.zappi.io/web/blog/2026-ad-tracker-complete-list-super-bowl-lx-advertisers">Zappi</a> e <a href="https://www.ispot.tv/events/2026-super-bowl-advertisers">iSpot</a>. Lançamento do anúncio da Rippling: <a href="https://www.businesswire.com/news/home/20260126437949/en/Ripplings-First-Super-Bowl-Ad-Stars-Tim-Robinson-as-a-Mastermind-Foiled-by-Bad-Software">Business Wire, 26/jan/2026</a>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container rodape">
+    <p>Lucas Vieira · <a href="https://lucasvieira.tech">lucasvieira.tech</a> · <a href="https://github.com/lucasnvieira/super-bowl-ads-2026">código-fonte</a> · Data source: Google Trends · sem vínculo com o Google, a NFL ou as marcas citadas</p>
+    <p>Usei o Claude Code como ferramenta para escrever o código e revisar o texto. Eu defini o tema e a pergunta, orientei o trabalho e revisei os resultados.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

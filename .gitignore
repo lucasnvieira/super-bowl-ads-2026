@@ -1,0 +1,10 @@
+# Google Trends exports are downloaded by hand and never committed (see README)
+data/
+*.csv
+*.json
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+*.pyc
