@@ -112,7 +112,7 @@
       <p class="mono numero">04</p>
       <div class="passo-corpo">
         <h2>Result: all five brands jump the day after the game</h2>
-        <p>For all five brands, the day-0 effect was larger than on every one of the 71 placebo dates, and the two methods agree. Liquid I.V., the largest brand, went from 48.3 to about 100 points. Genspark started from almost nothing (1.5 points) and reached 34.</p>
+        <p>For all five brands, the day-0 effect was larger than on every one of the 71 placebo dates, and the two methods agree. Liquid I.V., the largest brand, went from an average of 48.3 points to 100 on day 0. Genspark started from almost nothing (1.5 points) and reached 34.</p>
         <div class="tabela-dados"><div>
           <table>
             <thead><tr><th>Brand</th><th>Baseline (pts)</th><th>DiD, day 0</th><th>SC, day 0</th><th>Day 0 in pts</th><th>DiD, 7 days</th><th>SC, 7 days</th><th>p</th></tr></thead>
@@ -123,7 +123,7 @@
           <div class="multiplos" id="series"></div>
           <div class="legenda-grafico"><span><i class="chave campinas"></i>Brand searches</span><span><i class="chave global"></i>Synthetic control</span></div>
         </div>
-        <p class="legenda">DiD: difference-in-differences. SC: synthetic control. p: placebo dates, DiD on day 0. Charts: % of each brand's baseline, January 12 to March 8, 2026. Dashed line: February 9, game day in UTC. Each chart has its own scale. Data source: Google Trends.</p>
+        <p class="legenda">DiD: difference-in-differences. SC: synthetic control. p: placebo dates, DiD on day 0. Charts: % of each brand's baseline, January 12 to March 8, 2026. Dashed line: February 9, the day after the game (day 0). Each chart has its own scale. Data source: Google Trends.</p>
       </div>
     </section>
 
@@ -131,7 +131,7 @@
       <p class="mono numero">05</p>
       <div class="passo-corpo">
         <h2>How long it lasts: one day for most brands</h2>
-        <p>Averaged over the 7 days from the game, the effect drops to between +17% and +36%, except for Genspark. Day by day, the gray band shows where 90% of the effects on dates without a game fall. In the 14 days after day 0, Base44 and Liquid I.V. never go above the top of the band. Tecovas does once, Genspark twice and Rippling three times. By chance alone, one would expect 0.7 days above the top out of 14.</p>
+        <p>Averaged over the 7 days from day 0 (February 9 to 15), the effect drops to between +17% and +36%, except for Genspark. Day by day, the gray band shows where 90% of the effects on dates without a game fall. In the 14 days after day 0, Base44 and Liquid I.V. never go above the top of the band. Tecovas does once, Genspark twice and Rippling three times. By chance alone, one would expect 0.7 days above the top out of 14.</p>
         <p>Rippling is the only case with a sign of a longer effect: it stayed above +15% on 6 of the 8 days between the 4th and the 11th day after the game. That fits business software, searched by people comparing vendors on weekdays, but these are too few days to be sure.</p>
         <div class="grafico">
           <div class="multiplos" id="dinamica"></div>
@@ -147,7 +147,7 @@
         <h2>What this study does not prove</h2>
         <p>The result is a causal estimate <em>under assumptions</em>. Some can be partly checked, others cannot.</p>
         <ul>
-          <li><strong>Parallel trends cannot be tested.</strong> Both methods assume that, without the ad, the advertiser would have followed the controls. In the 14 days before the game, 8 of 70 points (5 brands, 14 days each) fall outside the 90% placebo band, close to the 7 expected by chance, and no brand climbs steadily. That is consistent with the assumption but does not prove it. Because the series are in % of baseline, the assumption is parallel trends in proportional terms. Facure shows that this assumption depends on the scale.</li>
+          <li><strong>Parallel trends cannot be tested.</strong> Both methods assume that, without the ad, the advertiser would have followed the controls. In the 14 days before day 0, 8 of 70 points (5 brands, 14 days each) fall outside the 90% placebo band, close to the 7 expected by chance, and no brand climbs steadily. That is consistent with the assumption but does not prove it. Because the series are in % of baseline, the assumption is parallel trends in proportional terms. Facure shows that this assumption depends on the scale.</li>
           <li><strong>The p-value has a floor.</strong> With 71 placebo dates, the smallest possible p is 1/72 = 0.014, and all five brands hit that floor. Testing five brands, the Holm correction raises each individual p to 0.069. In other words, brand by brand, none clears the 5% line after correction. The strong evidence comes from the joint test, which asks whether the brands as a group moved on day 0. It uses the mean of the five standardized effects (z = 18.3), which is larger than on every placebo date (the largest was 1.1), with p = 0.014.</li>
           <li><strong>Placebos across brands do not work here.</strong> Swapping the advertiser for each control gives at most 5 comparisons, so the smallest p would be 0.2. I use that exercise only as a spillover check, not as a test.</li>
           <li><strong>Spillover to the controls.</strong> An ad can lead people to search for a rival. On day 0, each control moved between −19% and +16% relative to the other controls in its group, within those brands' normal daily variation. If there was positive spillover, the estimated effect is an underestimate.</li>
