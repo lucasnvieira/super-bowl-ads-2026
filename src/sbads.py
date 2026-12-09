@@ -68,7 +68,8 @@ def read_trends_csv(path: Path) -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["date"])
     df.columns = ["date"] + [c.split(":")[0].strip() for c in df.columns[1:]]
     for c in df.columns[1:]:
-        df[c] = pd.to_numeric(df[c].astype(str).str.replace("<1", "0.5"), errors="coerce")
+        values = df[c].astype(str).str.strip().replace("<1", "0.5")
+        df[c] = pd.to_numeric(values, errors="coerce")
     return df.set_index("date").sort_index()
 
 
@@ -97,7 +98,11 @@ def pre_window(day0: pd.Timestamp, n: int = PRE_DAYS, exclude=EVENT_BLOCK) -> pd
 
 def normalize(df: pd.DataFrame, pre: pd.DatetimeIndex) -> pd.DataFrame:
     """Each series divided by its mean over the pre window (1.0 = baseline)."""
-    return df / df.loc[pre].mean()
+    baseline = df.loc[pre].mean()
+    invalid = baseline[(baseline <= 0) | ~np.isfinite(baseline)]
+    if not invalid.empty:
+        raise ValueError(f"Expected a positive baseline for {', '.join(invalid.index)}")
+    return df / baseline
 
 
 def did_effect(df: pd.DataFrame, treated: str, controls, pre, post) -> float:
@@ -123,6 +128,8 @@ def synth_weights(df: pd.DataFrame, treated: str, controls, pre) -> np.ndarray:
         constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}],
         method="SLSQP",
     )
+    if not res.success:
+        raise RuntimeError(f"Synthetic control did not converge for {treated}: {res.message}")
     return res.x
 
 
@@ -160,9 +167,12 @@ def placebo_dates(df: pd.DataFrame, horizon: int = 1, pre_days: int = PRE_DAYS) 
 def placebo_test(df, treated, controls, horizon=1, method="did", pre_days=PRE_DAYS) -> dict:
     """Rank the real estimate among placebo-in-time estimates (one-sided: is the lift unusually large?)."""
     real = estimate(df, treated, controls, horizon=horizon, method=method, pre_days=pre_days)
+    dates = placebo_dates(df, horizon, pre_days)
+    if not dates:
+        raise ValueError(f"No placebo dates available for the {horizon}-day horizon")
     fakes = np.array([
         estimate(df, treated, controls, day0=d, horizon=horizon, method=method, pre_days=pre_days)
-        for d in placebo_dates(df, horizon, pre_days)
+        for d in dates
     ])
     p = (1 + np.sum(fakes >= real)) / (1 + len(fakes))
     return {"effect": real, "p": float(p), "n_placebos": int(len(fakes)), "placebo_p95": float(np.percentile(fakes, 95)), "placebos": fakes}

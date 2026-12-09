@@ -113,7 +113,7 @@
       <p class="mono numero">04</p>
       <div class="passo-corpo">
         <h2>Resultado: todas as cinco marcas saltam no dia seguinte ao jogo</h2>
-        <p>Nas cinco marcas, o efeito no dia 0 foi maior que o de todas as 71 datas de placebo, e os dois métodos chegaram a números parecidos. Liquid I.V., a marca de maior volume, foi de 48,3 para cerca de 100 pontos. A Genspark partiu de quase nada (1,5 ponto) e chegou a 34.</p>
+        <p>Nas cinco marcas, o efeito no dia 0 foi maior que o de todas as 71 datas de placebo, e os dois métodos chegaram a números parecidos. Liquid I.V., a marca de maior volume, foi de uma média de 48,3 pontos para 100 no dia 0. A Genspark partiu de quase nada (1,5 ponto) e chegou a 34.</p>
         <div class="tabela-dados"><div>
           <table>
             <thead><tr><th>Marca</th><th>Base (pts)</th><th>DiD, dia 0</th><th>SC, dia 0</th><th>Dia 0 em pts</th><th>DiD, 7 dias</th><th>SC, 7 dias</th><th>p</th></tr></thead>
@@ -124,7 +124,7 @@
           <div class="multiplos" id="series"></div>
           <div class="legenda-grafico"><span><i class="chave campinas"></i>Buscas pela marca</span><span><i class="chave global"></i>Controle sintético</span></div>
         </div>
-        <p class="legenda">DiD: diferenças em diferenças. SC: controle sintético. p: placebos no tempo, DiD no dia 0. Gráficos: % da linha de base de cada marca, de 12 de janeiro a 8 de março de 2026. Linha tracejada: 9 de fevereiro, o dia do jogo em UTC. Cada gráfico tem a sua escala. Data source: Google Trends.</p>
+        <p class="legenda">DiD: diferenças em diferenças. SC: controle sintético. p: placebos no tempo, DiD no dia 0. Gráficos: % da linha de base de cada marca, de 12 de janeiro a 8 de março de 2026. Linha tracejada: 9 de fevereiro, dia seguinte ao jogo (dia 0). Cada gráfico tem a sua escala. Data source: Google Trends.</p>
       </div>
     </section>
 
@@ -132,7 +132,7 @@
       <p class="mono numero">05</p>
       <div class="passo-corpo">
         <h2>Quanto dura: na maioria, um dia</h2>
-        <p>Na média dos 7 dias a partir do jogo, o efeito cai para algo entre +17% e +36%, com exceção da Genspark. Dia a dia, a faixa cinza mostra onde ficam 90% dos efeitos das datas sem jogo. Nos 14 dias depois do dia 0, Base44 e Liquid I.V. não passam do topo da faixa nenhuma vez. Tecovas passa 1 vez, Genspark 2 e Rippling 3. Só por acaso, seria de esperar 0,7 dia acima do topo em 14.</p>
+        <p>Na média dos 7 dias a partir do dia 0 (9 a 15 de fevereiro), o efeito cai para algo entre +17% e +36%, com exceção da Genspark. Dia a dia, a faixa cinza mostra onde ficam 90% dos efeitos das datas sem jogo. Nos 14 dias depois do dia 0, Base44 e Liquid I.V. não passam do topo da faixa nenhuma vez. Tecovas passa 1 vez, Genspark 2 e Rippling 3. Só por acaso, seria de esperar 0,7 dia acima do topo em 14.</p>
         <p>A Rippling é o único caso com sinal de efeito mais longo: ficou acima de +15% em 6 dos 8 dias entre o 4º e o 11º depois do jogo. Faz sentido para um software de empresas, em que a busca vem de quem pesquisa fornecedores em dias úteis, mas são poucos dias para afirmar isso.</p>
         <div class="grafico">
           <div class="multiplos" id="dinamica"></div>
@@ -148,7 +148,7 @@
         <h2>O que este estudo não prova</h2>
         <p>O resultado é uma estimativa causal <em>sob hipóteses</em>. Algumas podem ser checadas em parte, outras não.</p>
         <ul>
-          <li><strong>Tendências paralelas não se testam.</strong> Os dois métodos assumem que, sem o anúncio, o anunciante teria seguido os controles. Nos 14 dias antes do jogo, 8 dos 70 pontos (5 marcas, 14 dias cada) ficam fora da faixa de 90% dos placebos, perto dos 7 que o acaso faria esperar, e nenhuma marca sobe de forma contínua. Isso é compatível com a hipótese, mas não a prova. Como as séries estão em % da linha de base, a hipótese é de tendências paralelas em termos proporcionais. Facure mostra que essa hipótese muda com a escala.</li>
+          <li><strong>Tendências paralelas não se testam.</strong> Os dois métodos assumem que, sem o anúncio, o anunciante teria seguido os controles. Nos 14 dias antes do dia 0, 8 dos 70 pontos (5 marcas, 14 dias cada) ficam fora da faixa de 90% dos placebos, perto dos 7 que o acaso faria esperar, e nenhuma marca sobe de forma contínua. Isso é compatível com a hipótese, mas não a prova. Como as séries estão em % da linha de base, a hipótese é de tendências paralelas em termos proporcionais. Facure mostra que essa hipótese muda com a escala.</li>
           <li><strong>O p tem um piso.</strong> Com 71 datas de placebo, o menor p possível é 1/72 = 0,014, e as cinco marcas ficaram nesse piso. Testando cinco marcas, a correção de Holm leva cada p individual a 0,069. Ou seja, marca a marca não passa do limite de 5% depois da correção. A evidência forte vem do teste conjunto, que pergunta se o conjunto das marcas mudou no dia 0. A média dos efeitos padronizados das cinco marcas (z = 18,3) é maior que a de todas as datas de placebo (a maior foi 1,1), com p = 0,014.</li>
           <li><strong>Placebo entre marcas não serve aqui.</strong> Trocar o anunciante por cada controle daria no máximo 5 comparações, e o menor p possível seria 0,2. Uso esse exercício só como checagem de transbordamento, não como teste.</li>
           <li><strong>Transbordamento para os controles.</strong> Um anúncio pode levar pessoas a buscar a concorrente. No dia 0, cada controle variou entre −19% e +16% em relação aos outros controles do grupo, dentro da variação diária normal dessas marcas. Se houve transbordamento positivo, o efeito estimado está subestimado.</li>
