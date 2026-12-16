@@ -181,6 +181,15 @@ def placebo_test(df, treated, controls, horizon=1, method="did", pre_days=PRE_DA
     return {"effect": real, "p": float(p), "n_placebos": int(len(fakes)), "placebo_p95": float(np.percentile(fakes, 95)), "placebos": fakes}
 
 
+def holm(pvalues) -> np.ndarray:
+    """Holm step-down adjusted p-values, in the input order: sorted p_i times (k - i), running max, capped at 1."""
+    p = np.asarray(pvalues, dtype=float)
+    order = np.argsort(p, kind="stable")
+    out = np.empty(len(p))
+    out[order] = np.minimum(1.0, np.maximum.accumulate((len(p) - np.arange(len(p))) * p[order]))
+    return out
+
+
 def dynamics(df, treated, controls, days=range(-14, 15), method="did") -> pd.Series:
     """Effect on each day relative to day 0, always against the same pre window (event-study view)."""
     pre = pre_window(DAY0)

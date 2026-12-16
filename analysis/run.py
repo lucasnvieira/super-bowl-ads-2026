@@ -124,7 +124,7 @@ def main():
            f"- 95th percentile of placebo day-0 effects (DiD): " + ", ".join(f"{r['brand']} {pct(r['did_1_p95'])}" for r in results),
            f"- Joint test (mean of day-0 z-scores across {k} brands): z = {real:.1f} vs max placebo {fakes.max():.1f}; p = {p_joint:.3f} ({len(fakes)} placebo dates). Median day-0 lift: {pct(median_lift)}.",
            f"- Bonferroni threshold for {k} separate brand tests at 5%: {0.05 / k:.4f}. Holm-adjusted day-0 DiD p-values: "
-           + ", ".join(f"{r['brand']} {min(1, r['did_1_p'] * k):.3f}" for r in results), ""]
+           + ", ".join(f"{r['brand']} {p:.3f}" for r, p in zip(results, S.holm([r["did_1_p"] for r in results]))), ""]
     md += ["## Synthetic control weights", ""]
     md += [f"- {r['brand']}: " + ", ".join(f"{c} {w:.2f}" for c, w in r["weights"].items()) for r in results]
     md += ["", "## Robustness (DiD, day 0)", "", "| Brand | 35-day pre (main) | 21-day pre | 56-day pre | Leave one control out (min to max) |", "|---|---|---|---|---|"]
