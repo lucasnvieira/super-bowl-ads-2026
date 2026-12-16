@@ -174,6 +174,9 @@ def placebo_test(df, treated, controls, horizon=1, method="did", pre_days=PRE_DA
         estimate(df, treated, controls, day0=d, horizon=horizon, method=method, pre_days=pre_days)
         for d in dates
     ])
+    # A NaN compares as False: a NaN effect would get the smallest p and a NaN placebo would count as below it.
+    if not np.isfinite(real) or not np.isfinite(fakes).all():
+        raise ValueError(f"Missing values in the {method} estimates for {treated} ({horizon}-day horizon): check the export")
     p = (1 + np.sum(fakes >= real)) / (1 + len(fakes))
     return {"effect": real, "p": float(p), "n_placebos": int(len(fakes)), "placebo_p95": float(np.percentile(fakes, 95)), "placebos": fakes}
 

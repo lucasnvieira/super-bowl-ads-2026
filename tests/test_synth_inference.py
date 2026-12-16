@@ -116,3 +116,20 @@ def test_normalize_rejects_a_series_with_zero_baseline():
     df.loc[PRE, "c2"] = 0.0
     with pytest.raises(ValueError, match="positive baseline for c2"):
         S.normalize(df, PRE)
+
+
+@pytest.mark.parametrize("method", ["did", "synth"])
+def test_placebo_test_rejects_a_missing_value_on_day0(method):
+    # A cell that does not parse becomes NaN; a NaN effect must not come out as the smallest possible p.
+    df = mix_panel(TRUE_W, noise=0.05, seed=3)
+    df.loc[S.DAY0, "t"] = np.nan
+    with pytest.raises(ValueError, match="Missing values"):
+        S.placebo_test(df, "t", CONTROLS, method=method)
+
+
+def test_placebo_test_rejects_a_missing_value_on_a_placebo_date():
+    # A NaN placebo would count as smaller than the real effect and leave the 95th percentile as NaN.
+    df = mix_panel(TRUE_W, noise=0.05, seed=3)
+    df.loc["2026-03-31", "t"] = np.nan
+    with pytest.raises(ValueError, match="Missing values"):
+        S.placebo_test(df, "t", CONTROLS)
