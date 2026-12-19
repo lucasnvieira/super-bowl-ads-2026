@@ -52,6 +52,8 @@ def main():
     ap.add_argument("--raw", default=str(ROOT / "data" / "raw"))
     args = ap.parse_args()
     data = S.load_all(Path(args.raw))
+    if not data:
+        sys.exit(f"No Google Trends export found in {args.raw} (see 'Como reproduzir' in the README).")
     missing = [g.name for g in S.GROUPS if g.name not in data]
 
     pre = S.pre_window(S.DAY0)

@@ -75,3 +75,12 @@ def test_numbers_md_reports_holm_and_not_bonferroni(monkeypatch, tmp_path):
 
     line = next(row for row in md.splitlines() if "Holm-adjusted" in row)
     assert re.findall(r"\d\.\d{3}", line.split("p-values:")[1]) == [f"{v:.3f}" for v in holm]
+
+
+def test_run_without_exports_stops_with_a_clear_message(monkeypatch, tmp_path):
+    run = load_run(monkeypatch, tmp_path)
+    (tmp_path / "raw").mkdir()
+    monkeypatch.setattr(sys, "argv", ["run.py", "--raw", str(tmp_path / "raw")])
+    with pytest.raises(SystemExit, match="No Google Trends export"):
+        run.main()
+    assert not (tmp_path / "analysis" / "numbers.md").exists()
