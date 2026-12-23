@@ -17,6 +17,7 @@
   --s-campinas: #2a78d6;
   --s-amsterdam: #eb6834;
   --s-dublin: #1baf7a;
+  --s-tecovas: #b0307f;
   --s-outras: #d5d1c7;
 
   --fonte-titulo: "Space Grotesk", system-ui, sans-serif;
@@ -43,6 +44,7 @@
   --s-campinas: #3987e5;
   --s-amsterdam: #d95926;
   --s-dublin: #199e70;
+  --s-tecovas: #d86bb0;
   --s-outras: #3a3f48;
   color-scheme: dark;
 }
@@ -65,6 +67,7 @@
     --s-campinas: #3987e5;
     --s-amsterdam: #d95926;
     --s-dublin: #199e70;
+    --s-tecovas: #d86bb0;
     --s-outras: #3a3f48;
     color-scheme: dark;
   }
@@ -265,6 +268,11 @@ pre, code { font-variant-ligatures: none; }
 .multiplos .area-grafico p.sub { font-size: 0.78rem; color: var(--texto-2); margin: 0 0.6rem 0.25rem; }
 .banda { fill: var(--s-outras); opacity: 0.6; }
 .chave.banda-chave { height: 10px; background: var(--s-outras); }
+/* The five brands in one chart (the one on the project cover). */
+.juntas { margin-bottom: 1rem; }
+.juntas .serie { stroke-width: 2.2; }
+.juntas .nome-marca { font-family: var(--fonte-mono); font-size: 13px; }
+.juntas .nome-marca tspan { fill: var(--texto-2); }
 .marco { stroke: var(--texto-3); stroke-width: 1; stroke-dasharray: 3 3; }
 .barra-efeito { fill: var(--s-global); }
 .barra-efeito.dia0 { fill: var(--s-campinas); }
