@@ -10,6 +10,8 @@ const T = EN ? {
   sub: (b) => `Baseline: ${b} Trends points (Jan 4 to Feb 7 average)`,
   dyn: (b) => `${b}: effect by day around the game`,
   dynSub: (p) => `Gray band: 90% of the effects on ${D.joint.n} dates without a game (5th to 95th percentile, up to ${p})`,
+  all: "Effect by day of the five brands, in one scale",
+  day0: "day 0 (Feb 9)",
   months: ["Jan", "Feb", "Mar"],
   tipSeries: (d, o, s) => `${d}: searches ${o}%, synthetic control ${s}%`,
   tipDyn: (k, v) => `Day ${k}: ${v}`,
@@ -20,6 +22,8 @@ const T = EN ? {
   sub: (b) => `Linha de base: ${b} pontos do Trends (média de 4/jan a 7/fev)`,
   dyn: (b) => `${b}: efeito por dia em torno do jogo`,
   dynSub: (p) => `Faixa cinza: 90% dos efeitos em ${D.joint.n} datas sem jogo (percentis 5 a 95, até ${p})`,
+  all: "Efeito por dia das cinco marcas, na mesma escala",
+  day0: "dia 0 (9/fev)",
   months: ["jan", "fev", "mar"],
   tipSeries: (d, o, s) => `${d}: buscas ${o}%, controle sintético ${s}%`,
   tipDyn: (k, v) => `Dia ${k}: ${v}`,
@@ -121,6 +125,44 @@ function dynChart(container, b) {
   }
 }
 
+// 3. The five brands together, the chart of the project cover. Genspark goes far above the others on day 0, so the
+// scale stops at +220% and an arrow marks the cut; its real value is next to the name.
+const BRAND_COLORS = { Rippling: "--s-campinas", Base44: "--s-amsterdam", Genspark: "--s-dublin", Tecovas: "--s-tecovas", "Liquid I.V.": "--s-global" };
+function togetherChart(container) {
+  const narrow = container.clientWidth < 560;
+  const W = narrow ? 400 : 800, H = narrow ? 330 : 360, m = { t: 14, r: 14, b: 30, l: 52 };
+  const top = 220, bottom = -70;
+  const box = document.createElement("div");
+  box.className = "area-grafico";
+  container.appendChild(box);
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.all }, box);
+  const y = (v) => m.t + (H - m.t - m.b) * (top - Math.min(v, top)) / (top - bottom);
+  const x = (k) => m.l + (W - m.l - m.r) * (k + 14) / 28;
+  for (const t of [0, 100, 200]) {
+    svg("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), class: t ? "grade-linha" : "linha-zero" }, root);
+    svg("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end", class: "eixo-texto" }, root).textContent = signed(t);
+  }
+  for (const k of [-14, -7, 0, 7, 14]) {
+    svg("text", { x: x(k), y: H - m.b + 18, "text-anchor": k === 14 ? "end" : "middle", class: "eixo-texto" }, root).textContent = k > 0 ? "+" + k : num(k);
+  }
+  svg("line", { x1: x(0), x2: x(0), y1: m.t, y2: H - m.b, class: "marco" }, root);
+  svg("text", { x: x(0) + 8, y: m.t + 10, class: "eixo-texto" }, root).textContent = T.day0;
+  const peak = (b) => b.dyn.find((d) => d.k === 0).v;
+  [...D.brands].sort((a, b) => peak(b) - peak(a)).forEach((b, i) => {
+    const color = `var(${BRAND_COLORS[b.brand]})`;
+    svg("polyline", { points: b.dyn.map((d) => `${x(d.k)},${y(d.v)}`).join(" "), class: "serie", style: `stroke: ${color}` }, root);
+    if (peak(b) > top) svg("path", { d: `M${x(0) - 6},${m.t + 3}L${x(0)},${m.t - 6}L${x(0) + 6},${m.t + 3}Z`, style: `fill: ${color}` }, root);
+    const label = svg("text", { x: m.l + 8, y: m.t + 14 + i * 20, class: "nome-marca", style: `fill: ${color}` }, root);
+    label.textContent = b.brand + " ";
+    svg("tspan", {}, label).textContent = signed(peak(b));
+  });
+  const step = x(1) - x(0);
+  for (const { k } of D.brands[0].dyn) {
+    const hit = svg("rect", { x: x(k) - step / 2, y: m.t, width: step, height: H - m.t - m.b, class: "camada-hover" }, root);
+    tip(hit, [T.tipDyn(k > 0 ? "+" + k : num(k), ""), ...D.brands.map((b) => `${b.brand}: ${signed(b.dyn.find((d) => d.k === k).v)}`)].join("\n").replace(": \n", "\n"));
+  }
+}
+
 function resultsTable(tbody) {
   for (const b of D.brands) {
     const t = b.table;
@@ -149,4 +191,5 @@ for (const b of D.brands) {
   seriesChart(seriesBox, b);
   dynChart(dynBox, b);
 }
+togetherChart(document.getElementById("juntas"));
 resultsTable(document.getElementById("tabela-resultados"));
